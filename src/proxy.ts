@@ -18,9 +18,24 @@ export async function proxy(req: NextRequest) {
     return res
   }
 
+  if (pathname.startsWith("/api/")) {
+    const res = NextResponse.next()
+    const session = await getIronSession<SessionData>(req, res, sessionOptions)
+
+    if (!session.isLoggedIn) {
+      return NextResponse.json({ error: "No autorizado" }, { status: 401 })
+    }
+
+    return res
+  }
+
   return NextResponse.next()
 }
 
 export const config = {
-  matcher: "/admin/:path*",
+  matcher: [
+    "/admin/:path*",
+    "/api/programs/:path*",
+    "/api/templates/:path*",
+  ],
 }
