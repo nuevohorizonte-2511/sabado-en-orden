@@ -62,6 +62,7 @@ export default function EditProgramPage() {
             responsible: p.responsible || "",
           }))}
           createdBy={program.createdBy}
+          initialChurch={program.churchSlug}
         />
       </main>
     </div>

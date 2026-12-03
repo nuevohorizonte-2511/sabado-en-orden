@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
+import { isValidChurchSlug } from "@/lib/churches"
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -29,6 +30,10 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   }
 
   if ("parts" in body) {
+    if (body.churchSlug !== undefined && !isValidChurchSlug(body.churchSlug)) {
+      return NextResponse.json({ error: "Iglesia inválida" }, { status: 400 })
+    }
+
     await prisma.programPart.deleteMany({ where: { programId: id } })
 
     const program = await prisma.program.update({
@@ -36,6 +41,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       data: {
         title: body.title,
         date: body.date,
+        ...(body.churchSlug !== undefined ? { churchSlug: body.churchSlug } : {}),
         parts: {
           create: body.parts.map((part: { title: string; description?: string; time?: string; responsible?: string }, index: number) => ({
             title: part.title,

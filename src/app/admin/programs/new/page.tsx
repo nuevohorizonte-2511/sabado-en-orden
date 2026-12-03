@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from "react"
 import ProgramForm from "@/components/admin/ProgramForm"
 import Navbar from "@/components/admin/Navbar"
+import { DEFAULT_CHURCH } from "@/lib/churches"
 
 interface Part {
   title: string
@@ -197,6 +198,7 @@ export default function NewProgramPage() {
           initialType={selectedType}
           initialDate={new Date().toISOString().split("T")[0]}
           initialParts={getParts()}
+          initialChurch={DEFAULT_CHURCH}
         />
       </main>
     </div>

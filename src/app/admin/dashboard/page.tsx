@@ -5,9 +5,11 @@ import { useRouter } from "next/navigation"
 import { ProgramData } from "@/lib/types"
 import ToggleButton from "@/components/admin/ToggleButton"
 import Navbar from "@/components/admin/Navbar"
+import { CHURCHES, getChurch } from "@/lib/churches"
 
 export default function Dashboard() {
   const [programs, setPrograms] = useState<ProgramData[]>([])
+  const [churchFilter, setChurchFilter] = useState("all")
   const [loading, setLoading] = useState(true)
   const router = useRouter()
 
@@ -54,6 +56,7 @@ export default function Dashboard() {
         type: program.type,
         date: today,
         createdBy: program.createdBy,
+        churchSlug: program.churchSlug,
         parts: program.parts.map((p) => ({
           title: p.title,
           description: p.description || "",
@@ -87,6 +90,11 @@ export default function Dashboard() {
     )
   }
 
+  const filteredPrograms =
+    churchFilter === "all"
+      ? programs
+      : programs.filter((program) => program.churchSlug === churchFilter)
+
   return (
     <div className="min-h-screen bg-gray-50">
       <Navbar current="dashboard" />
@@ -96,7 +104,19 @@ export default function Dashboard() {
           <h2 className="text-2xl font-bold text-gray-800">
             Historial de programas
           </h2>
-          <div className="flex gap-2">
+          <div className="flex items-center gap-2">
+            <select
+              value={churchFilter}
+              onChange={(e) => setChurchFilter(e.target.value)}
+              className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 focus:border-blue-500 focus:outline-none"
+            >
+              <option value="all">Todas las iglesias</option>
+              {CHURCHES.map((church) => (
+                <option key={church.slug} value={church.slug}>
+                  {church.name}
+                </option>
+              ))}
+            </select>
             <button
               onClick={() => router.push("/admin/templates")}
               className="rounded-lg bg-gray-100 px-4 py-2 text-sm text-gray-700 hover:bg-gray-200"
@@ -116,6 +136,10 @@ export default function Dashboard() {
               Crear el primer programa
             </button>
           </div>
+        ) : filteredPrograms.length === 0 ? (
+          <div className="rounded-xl border-2 border-dashed border-gray-300 p-12 text-center">
+            <p className="text-gray-500">No hay programas para esta iglesia</p>
+          </div>
         ) : (
           <div className="overflow-x-auto rounded-xl bg-white shadow">
             <table className="w-full text-left text-sm">
@@ -123,6 +147,7 @@ export default function Dashboard() {
                 <tr>
                   <th className="px-4 py-3 font-semibold text-gray-600">Título</th>
                   <th className="px-4 py-3 font-semibold text-gray-600">Tipo</th>
+                  <th className="px-4 py-3 font-semibold text-gray-600">Iglesia</th>
                   <th className="px-4 py-3 font-semibold text-gray-600">Fecha</th>
                   <th className="px-4 py-3 font-semibold text-gray-600">Creado por</th>
                   <th className="px-4 py-3 font-semibold text-gray-600">Visible</th>
@@ -130,10 +155,13 @@ export default function Dashboard() {
                 </tr>
               </thead>
               <tbody>
-                {programs.map((program) => (
+                {filteredPrograms.map((program) => (
                   <tr key={program.id} className="border-b last:border-0 hover:bg-gray-50">
                     <td className="px-4 py-3 font-medium text-gray-800">{program.title}</td>
                     <td className="px-4 py-3 text-gray-600">{program.type.replace(/_/g, " ")}</td>
+                    <td className="px-4 py-3 text-gray-600">
+                      {getChurch(program.churchSlug)?.name ?? program.churchSlug}
+                    </td>
                     <td className="px-4 py-3 text-gray-600">{formatDate(program.date)}</td>
                     <td className="px-4 py-3 text-gray-600">{program.createdBy}</td>
                     <td className="px-4 py-3">

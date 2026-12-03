@@ -15,6 +15,7 @@ export interface ProgramData {
   date: string | Date
   isActive: boolean
   createdBy: string
+  churchSlug: string
   createdAt: string | Date
   updatedAt: string | Date
   parts: ProgramPartData[]

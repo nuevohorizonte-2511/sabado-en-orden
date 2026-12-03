@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
+import { CHURCHES, DEFAULT_CHURCH } from "@/lib/churches"
 
 interface Part {
   title: string
@@ -17,6 +18,7 @@ interface Props {
   initialParts?: Part[]
   createdBy?: string
   programId?: string
+  initialChurch?: string
 }
 
 const EMPTY_PART: Part = { title: "", description: "", time: "", responsible: "" }
@@ -28,10 +30,12 @@ export default function ProgramForm({
   initialParts = [{ title: "Bienvenida", description: "", time: "", responsible: "" }],
   createdBy = "",
   programId,
+  initialChurch = DEFAULT_CHURCH,
 }: Props) {
   const [title, setTitle] = useState(initialTitle)
   const [type, setType] = useState(initialType)
   const [date, setDate] = useState(initialDate)
+  const [churchSlug, setChurchSlug] = useState(initialChurch)
   const [creatorName, setCreatorName] = useState(createdBy)
   const [parts, setParts] = useState<Part[]>(initialParts)
   const [saveAsTemplate, setSaveAsTemplate] = useState(false)
@@ -86,6 +90,7 @@ export default function ProgramForm({
       type,
       date,
       createdBy: creatorName,
+      churchSlug,
       parts: filteredParts,
     }
 
@@ -149,7 +154,21 @@ export default function ProgramForm({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div>
+          <label className="mb-1 block text-sm font-medium text-gray-700">Iglesia</label>
+          <select
+            value={churchSlug}
+            onChange={(e) => setChurchSlug(e.target.value)}
+            className="w-full rounded-lg border border-gray-300 px-4 py-3 focus:border-blue-500 focus:outline-none"
+          >
+            {CHURCHES.map((church) => (
+              <option key={church.slug} value={church.slug}>
+                {church.name}
+              </option>
+            ))}
+          </select>
+        </div>
         <div>
           <label className="mb-1 block text-sm font-medium text-gray-700">Tipo</label>
           <input

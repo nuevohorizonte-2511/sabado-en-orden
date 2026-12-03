@@ -12,12 +12,15 @@ model Program {
   title     String
   type      String
   date      String
-  isActive  Boolean  @default(false)
-  createdBy String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  isActive   Boolean  @default(false)
+  createdBy  String
+  churchSlug String   @default("nuevo-horizonte")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 
   parts ProgramPart[]
+
+  @@index([churchSlug, isActive])
 }
 
 model ProgramPart {
